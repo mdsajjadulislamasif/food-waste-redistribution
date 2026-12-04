@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Class Diagram" id="0">
+    <mxGraphModel dx="1128" dy="795" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="u" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontColor=#173c25;fontSize=14;" value="&lt;b&gt;User&lt;/b&gt;&lt;hr/&gt;- id: int&lt;br/&gt;- name: str&lt;br/&gt;- email: str&lt;br/&gt;- password_hash: str&lt;br/&gt;- role: str&lt;br/&gt;- is_active: bool&lt;br/&gt;- created_at: datetime&lt;hr/&gt;+ set_password(password)&lt;br/&gt;+ check_password(password): bool" vertex="1">
+          <mxGeometry height="255" width="300" x="450" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontColor=#173c25;fontSize=14;" value="&lt;b&gt;FoodListing&lt;/b&gt;&lt;hr/&gt;- id: int&lt;br/&gt;- business_id: int&lt;br/&gt;- food_name: str&lt;br/&gt;- description: str&lt;br/&gt;- quantity: int&lt;br/&gt;- allergens: str&lt;br/&gt;- collection_location: str&lt;br/&gt;- collection_start: datetime&lt;br/&gt;- collection_end: datetime&lt;br/&gt;- expiry_time: datetime&lt;br/&gt;- status: str&lt;br/&gt;- created_at: datetime&lt;hr/&gt;+ is_eligible(now): bool" vertex="1">
+          <mxGeometry height="335" width="300" x="60" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="r" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontColor=#173c25;fontSize=14;" value="&lt;b&gt;Reservation&lt;/b&gt;&lt;hr/&gt;- id: int&lt;br/&gt;- listing_id: int&lt;br/&gt;- collector_id: int&lt;br/&gt;- status: str&lt;br/&gt;- reserved_at: datetime&lt;br/&gt;- cancelled_at: datetime&lt;br/&gt;- collected_at: datetime&lt;hr/&gt;+ cancel()&lt;br/&gt;+ confirm_collection()" vertex="1">
+          <mxGeometry height="255" width="300" x="450" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="n" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontColor=#173c25;fontSize=14;" value="&lt;b&gt;Notification&lt;/b&gt;&lt;hr/&gt;- id: int&lt;br/&gt;- user_id: int&lt;br/&gt;- message: str&lt;br/&gt;- is_read: bool&lt;br/&gt;- created_at: datetime&lt;hr/&gt;+ mark_read()" vertex="1">
+          <mxGeometry height="195" width="300" x="840" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;labelBackgroundColor=#ffffff;fontSize=12;" target="f" value="1 — 0..*  creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;labelBackgroundColor=#ffffff;fontSize=12;" target="r" value="1 — 0..*  reserves">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;labelBackgroundColor=#ffffff;fontSize=12;" target="n" value="1 — 0..*  receives">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="f" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;labelBackgroundColor=#ffffff;fontSize=12;" target="r" value="1 — 0..*  reservation history">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
