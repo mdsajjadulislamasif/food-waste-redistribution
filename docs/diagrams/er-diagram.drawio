@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="ER Diagram" id="0">
+    <mxGraphModel dx="1853" dy="870" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="u" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontSize=15;" value="&lt;b&gt;USERS&lt;/b&gt;&lt;hr&gt;PK id : INTEGER&lt;br&gt;name : VARCHAR(100)&lt;br&gt;email : VARCHAR(150) UNIQUE&lt;br&gt;password_hash : VARCHAR(255)&lt;br&gt;role : VARCHAR(20)&lt;br&gt;is_active : BOOLEAN&lt;br&gt;created_at : DATETIME" vertex="1">
+          <mxGeometry height="216" width="350" x="60" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontSize=15;" value="&lt;b&gt;FOOD_LISTINGS&lt;/b&gt;&lt;hr&gt;PK id : INTEGER&lt;br&gt;FK business_id : INTEGER&lt;br&gt;food_name : VARCHAR(100)&lt;br&gt;description : TEXT&lt;br&gt;quantity : INTEGER&lt;br&gt;allergens : TEXT&lt;br&gt;collection_location : VARCHAR(255)&lt;br&gt;collection_start : DATETIME&lt;br&gt;collection_end : DATETIME&lt;br&gt;expiry_time : DATETIME&lt;br&gt;status : VARCHAR(20)&lt;br&gt;created_at : DATETIME" vertex="1">
+          <mxGeometry height="331" width="350" x="690" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontSize=15;" value="&lt;b&gt;NOTIFICATIONS&lt;/b&gt;&lt;hr&gt;PK id : INTEGER&lt;br&gt;FK user_id : INTEGER&lt;br&gt;message : TEXT&lt;br&gt;is_read : BOOLEAN&lt;br&gt;created_at : DATETIME" vertex="1">
+          <mxGeometry height="170" width="350" x="60" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="b" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#e8f4eb;strokeColor=#39744e;fontSize=15;" value="&lt;b&gt;RESERVATIONS&lt;/b&gt;&lt;hr&gt;PK id : INTEGER&lt;br&gt;FK listing_id : INTEGER&lt;br&gt;FK collector_id : INTEGER&lt;br&gt;status : VARCHAR(20)&lt;br&gt;reserved_at : DATETIME&lt;br&gt;cancelled_at : DATETIME&lt;br&gt;collected_at : DATETIME" vertex="1">
+          <mxGeometry height="216" width="350" x="690" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;endArrow=ERzeroToMany;labelBackgroundColor=#ffffff;fontSize=13;" target="f" value="1 : 0..*  creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;endArrow=ERzeroToMany;labelBackgroundColor=#ffffff;fontSize=13;" target="n" value="1 : 0..*  receives">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;endArrow=ERzeroToMany;labelBackgroundColor=#ffffff;fontSize=13;" target="b" value="1 : 0..*  makes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="f" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;endArrow=ERzeroToMany;labelBackgroundColor=#ffffff;fontSize=13;" target="b" value="1 : 0..*  has">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;align=center;whiteSpace=wrap;fontSize=15;" value="Constraint: only one active reservation per listing. Historical reservations are retained." vertex="1">
+          <mxGeometry height="55" width="500" x="390" y="850" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
