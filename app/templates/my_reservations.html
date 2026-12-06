@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Reservations - FoodShare</title>
+</head>
+<body>
+
+    <h1>FoodShare</h1>
+    <h2>My Reservations</h2>
+
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% if reservations %}
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>ID</th>
+            <th>Food Name</th>
+            <th>Quantity</th>
+            <th>Location</th>
+            <th>Collection Start (UTC)</th>
+            <th>Collection End (UTC)</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for reservation in reservations %}
+
+        <tr>
+            <td>{{ reservation.id }}</td>
+            <td>{{ reservation.listing.food_name }}</td>
+            <td>{{ reservation.listing.quantity }}</td>
+            <td>{{ reservation.listing.collection_location }}</td>
+            <td>{{ reservation.listing.collection_start }}</td>
+            <td>{{ reservation.listing.collection_end }}</td>
+            <td>{{ reservation.status }}</td>
+
+            <td>
+                {% if reservation.status == "active" %}
+
+                <form method="POST"
+                      action="{{ url_for('main.cancel_reservation', reservation_id=reservation.id) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit">Cancel Reservation</button>
+
+                </form>
+
+                {% else %}
+                    No action
+                {% endif %}
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+        <p>You have no reservations yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('main.browse_listings') }}">
+        Browse Food
+    </a>
+
+    <br><br>
+
+    <a href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>

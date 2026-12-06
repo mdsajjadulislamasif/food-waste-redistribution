@@ -78,11 +78,23 @@
 
     </table>
 
-    {% else %}
+    {% elif food.status == "reserved" %}
 
-    <p>You have not created any food listings yet.</p>
+    <form method="POST"
+          action="{{ url_for('main.confirm_collection', listing_id=food.id) }}">
 
-    {% endif %}
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">Confirm Collection</button>
+
+    </form>
+
+{% else %}
+
+    Not available
+
+{% endif %}
 
     <br>
 

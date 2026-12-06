@@ -1,4 +1,5 @@
 
+from app.models import Reservation
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from sqlalchemy.exc import SQLAlchemyError
@@ -361,5 +362,204 @@ def remove_listing(listing_id):
     except SQLAlchemyError:
         db.session.rollback()
         flash("Unable to remove food listing.", "danger")
+
+    return redirect(url_for("main.my_listings"))
+
+    from app.models import Reservation
+from flask import abort
+from flask_wtf import FlaskForm
+
+
+# PB10 - Browse available food
+@main.route("/collector/listings")
+@login_required
+@role_required("collector")
+def browse_listings():
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    listings = FoodListing.query.filter(
+        FoodListing.status == "available",
+        FoodListing.expiry_time > now,
+        FoodListing.collection_end > now
+    ).order_by(FoodListing.expiry_time.asc()).all()
+
+    return render_template(
+        "browse_listings.html",
+        listings=listings
+    )
+
+
+# PB11 - Reserve food
+@main.route("/collector/listings/<int:listing_id>/reserve",
+            methods=["POST"])
+@login_required
+@role_required("collector")
+def reserve_listing(listing_id):
+
+    if not FlaskForm().validate_on_submit():
+        abort(400)
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    try:
+        updated = FoodListing.query.filter(
+            FoodListing.id == listing_id,
+            FoodListing.status == "available",
+            FoodListing.expiry_time > now,
+            FoodListing.collection_end > now
+        ).update({"status": "reserved"})
+
+        if updated != 1:
+            db.session.rollback()
+            flash("This food is no longer available.", "danger")
+
+        else:
+            reservation = Reservation(
+                listing_id=listing_id,
+                collector_id=current_user.id,
+                status="active"
+            )
+
+            db.session.add(reservation)
+            db.session.commit()
+
+            flash("Food reserved successfully.", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Unable to reserve food.", "danger")
+
+    return redirect(url_for("main.browse_listings"))
+
+
+# View collector reservations
+@main.route("/collector/reservations")
+@login_required
+@role_required("collector")
+def my_reservations():
+
+    reservations = Reservation.query.filter_by(
+        collector_id=current_user.id
+    ).order_by(Reservation.reserved_at.desc()).all()
+
+    return render_template(
+        "my_reservations.html",
+        reservations=reservations
+    )
+
+
+# Cancel reservation
+@main.route("/collector/reservations/<int:reservation_id>/cancel",
+            methods=["POST"])
+@login_required
+@role_required("collector")
+def cancel_reservation(reservation_id):
+
+    if not FlaskForm().validate_on_submit():
+        abort(400)
+
+    reservation = Reservation.query.filter_by(
+        id=reservation_id,
+        collector_id=current_user.id
+    ).first_or_404()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    listing_id = reservation.listing_id
+
+    try:
+        updated = Reservation.query.filter_by(
+            id=reservation_id,
+            collector_id=current_user.id,
+            status="active"
+        ).update({
+            "status": "cancelled",
+            "cancelled_at": now
+        })
+
+        if updated != 1:
+            db.session.rollback()
+            flash("Reservation cannot be cancelled.", "danger")
+
+        else:
+            listing = db.session.get(FoodListing, listing_id)
+
+            if listing.status != "reserved":
+                db.session.rollback()
+                flash("Listing status has changed.", "danger")
+                return redirect(url_for("main.my_reservations"))
+
+            if (
+                listing.expiry_time > now
+                and listing.collection_end > now
+            ):
+                listing.status = "available"
+            else:
+                listing.status = "expired"
+
+            db.session.commit()
+
+            flash("Reservation cancelled successfully.", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Unable to cancel reservation.", "danger")
+
+    return redirect(url_for("main.my_reservations"))
+
+
+# PB12 - Confirm food collection
+@main.route("/business/listings/<int:listing_id>/collect",
+            methods=["POST"])
+@login_required
+@role_required("business")
+def confirm_collection(listing_id):
+
+    if not FlaskForm().validate_on_submit():
+        abort(400)
+
+    listing = FoodListing.query.filter_by(
+        id=listing_id,
+        business_id=current_user.id
+    ).first_or_404()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    try:
+        updated = FoodListing.query.filter(
+            FoodListing.id == listing_id,
+            FoodListing.business_id == current_user.id,
+            FoodListing.status == "reserved",
+            FoodListing.collection_start <= now,
+            FoodListing.collection_end > now,
+            FoodListing.expiry_time > now
+        ).update({"status": "collected"})
+
+        if updated != 1:
+            db.session.rollback()
+            flash(
+                "Collection must be confirmed within the collection window.",
+                "danger"
+            )
+
+        else:
+            completed = Reservation.query.filter_by(
+                listing_id=listing_id,
+                status="active"
+            ).update({
+                "status": "completed",
+                "collected_at": now
+            })
+
+            if completed != 1:
+                db.session.rollback()
+                flash("No active reservation found.", "danger")
+            else:
+                db.session.commit()
+                flash("Food collection confirmed successfully.", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Unable to confirm collection.", "danger")
 
     return redirect(url_for("main.my_listings"))

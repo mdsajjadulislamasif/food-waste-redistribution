@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Food - FoodShare</title>
+</head>
+<body>
+
+    <h1>FoodShare</h1>
+    <h2>Available Food</h2>
+
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <a href="{{ url_for('main.my_reservations') }}">
+        My Reservations
+    </a>
+
+    <hr>
+
+    {% for food in listings %}
+
+        <h3>{{ food.food_name }}</h3>
+
+        <p>Description: {{ food.description }}</p>
+        <p>Quantity: {{ food.quantity }}</p>
+        <p>Allergens: {{ food.allergens }}</p>
+        <p>Location: {{ food.collection_location }}</p>
+        <p>Collection Start (UTC): {{ food.collection_start }}</p>
+        <p>Collection End (UTC): {{ food.collection_end }}</p>
+        <p>Expiry Time (UTC): {{ food.expiry_time }}</p>
+
+        <form method="POST"
+              action="{{ url_for('main.reserve_listing', listing_id=food.id) }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">Reserve Food</button>
+
+        </form>
+
+        <hr>
+
+    {% else %}
+
+        <p>No food is currently available.</p>
+
+    {% endfor %}
+
+    <a href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>
