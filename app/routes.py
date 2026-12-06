@@ -1,4 +1,4 @@
-
+from app.decorators import role_required
 from flask import (
     Blueprint,
     render_template,
@@ -122,3 +122,23 @@ def logout():
     flash("You have been logged out.", "success")
 
     return redirect(url_for("main.home"))
+
+# Business access
+@main.route("/business/dashboard")
+@role_required("business")
+def business_dashboard():
+    return "Business Dashboard - Access Granted"
+
+
+# Collector access
+@main.route("/collector/dashboard")
+@role_required("collector")
+def collector_dashboard():
+    return "Collector Dashboard - Access Granted"
+
+
+# Admin access
+@main.route("/admin/dashboard")
+@role_required("admin")
+def admin_dashboard():
+    return "Admin Dashboard - Access Granted"
