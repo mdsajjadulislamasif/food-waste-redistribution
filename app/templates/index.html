@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FoodShare</title>
+</head>
+<body>
+
+    <h1>Welcome to FoodShare</h1>
+
+    <h2>Food Waste Redistribution System</h2>
+
+    <p>Reducing food waste and supporting our community.</p>
+
+    <p>Share Food. Reduce Waste. Help People.</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if current_user.is_authenticated %}
+
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+    {% else %}
+
+        <a href="{{ url_for('main.register') }}">Register</a>
+
+        |
+
+        <a href="{{ url_for('main.login') }}">Login</a>
+
+    {% endif %}
+
+</body>
+</html>
