@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Food Listing - FoodShare</title>
+</head>
+<body>
+
+    <h1>FoodShare</h1>
+    <h2>Edit Food Listing</h2>
+
+    <p>Update your food donation details.</p>
+
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        {% for field in form %}
+            {% if field.type not in ["CSRFTokenField", "SubmitField"] %}
+                <p>
+                    {{ field.label }}<br>
+                    {{ field() }}
+
+                    {% for error in field.errors %}
+                        <span style="color: red;">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </p>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit">Update Food Listing</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('main.my_listings') }}">
+            Back to My Food Listings
+        </a>
+    </p>
+
+</body>
+</html>

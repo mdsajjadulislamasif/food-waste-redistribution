@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Food Listings - FoodShare</title>
+</head>
+<body>
+
+    <h1>FoodShare</h1>
+    <h2>My Food Listings</h2>
+
+    <p>Manage your food donations.</p>
+
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <a href="{{ url_for('main.create_listing') }}">
+        Create New Listing
+    </a>
+
+    <br><br>
+
+    {% if listings %}
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>ID</th>
+            <th>Food Name</th>
+            <th>Quantity</th>
+            <th>Allergens</th>
+            <th>Location</th>
+            <th>Collection Start</th>
+            <th>Collection End</th>
+            <th>Expiry Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for food in listings %}
+        <tr>
+            <td>{{ food.id }}</td>
+            <td>{{ food.food_name }}</td>
+            <td>{{ food.quantity }}</td>
+            <td>{{ food.allergens }}</td>
+            <td>{{ food.collection_location }}</td>
+            <td>{{ food.collection_start }}</td>
+            <td>{{ food.collection_end }}</td>
+            <td>{{ food.expiry_time }}</td>
+            <td>{{ food.status }}</td>
+
+            <td>
+                {% if food.status == "available" %}
+
+                    <a href="{{ url_for('main.edit_listing', listing_id=food.id) }}">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('main.remove_listing', listing_id=food.id) }}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Remove this food listing?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit">Remove</button>
+
+                    </form>
+
+                {% else %}
+                    Not available
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>You have not created any food listings yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>

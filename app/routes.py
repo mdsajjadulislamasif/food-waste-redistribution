@@ -1,3 +1,9 @@
+
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from sqlalchemy.exc import SQLAlchemyError
+from app.models import FoodListing
+from app.forms import FoodListingForm
 from app.decorators import role_required
 from flask import (
     Blueprint,
@@ -142,3 +148,218 @@ def collector_dashboard():
 @role_required("admin")
 def admin_dashboard():
     return "Admin Dashboard - Access Granted"
+
+# Convert UK local time to UTC
+def convert_to_utc(value):
+    london = ZoneInfo("Europe/London")
+
+    local_time = value.replace(tzinfo=london)
+    utc_time = local_time.astimezone(timezone.utc)
+
+    # Reject ambiguous or nonexistent clock-change times
+    alternative = value.replace(tzinfo=london, fold=1)
+
+    if local_time.utcoffset() != alternative.utcoffset():
+        raise ValueError("Please choose a time outside the clock-change period.")
+
+    return utc_time.replace(tzinfo=None)
+
+
+# Create a food listing
+@main.route("/business/listings/create", methods=["GET", "POST"])
+@role_required("business")
+def create_listing():
+
+    form = FoodListingForm()
+
+    if form.validate_on_submit():
+
+        try:
+            start = convert_to_utc(form.collection_start.data)
+            end = convert_to_utc(form.collection_end.data)
+            expiry = convert_to_utc(form.expiry_time.data)
+
+        except ValueError as error:
+            flash(str(error), "danger")
+            return render_template("create_listing.html", form=form)
+
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+        if start < now:
+            flash("Collection start must be in the future.", "danger")
+
+        elif end <= start:
+            flash("Collection end must be after the start time.", "danger")
+
+        elif expiry < end:
+            flash("Food must not expire before collection ends.", "danger")
+
+        else:
+            listing = FoodListing(
+                business_id=current_user.id,
+                food_name=form.food_name.data.strip(),
+                description=form.description.data.strip(),
+                quantity=form.quantity.data,
+                allergens=form.allergens.data.strip(),
+                collection_location=form.collection_location.data.strip(),
+                collection_start=start,
+                collection_end=end,
+                expiry_time=expiry,
+                status="available"
+            )
+
+            try:
+                db.session.add(listing)
+                db.session.commit()
+
+                flash("Food listing created successfully.", "success")
+
+                return redirect(url_for("main.create_listing"))
+
+            except SQLAlchemyError:
+                db.session.rollback()
+                flash("Unable to save the food listing.", "danger")
+
+    return render_template("create_listing.html", form=form)
+# View business food listings
+@main.route("/business/listings")
+@login_required
+@role_required("business")
+def my_listings():
+
+    listings = FoodListing.query.filter_by(
+        business_id=current_user.id
+    ).order_by(FoodListing.created_at.desc()).all()
+
+    return render_template(
+        "my_listings.html",
+        listings=listings
+    )
+    # Edit business food listing
+@main.route("/business/listings/<int:listing_id>/edit",
+            methods=["GET", "POST"])
+@login_required
+@role_required("business")
+def edit_listing(listing_id):
+
+    from flask import abort
+    from zoneinfo import ZoneInfo
+
+    listing = FoodListing.query.filter_by(
+        id=listing_id,
+        business_id=current_user.id
+    ).first_or_404()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    if (
+        listing.status != "available"
+        or listing.expiry_time <= now
+        or listing.collection_end <= now
+    ):
+        abort(403)
+
+    form = FoodListingForm(obj=listing)
+
+    if form.validate_on_submit():
+
+        try:
+            start = convert_to_utc(form.collection_start.data)
+            end = convert_to_utc(form.collection_end.data)
+            expiry = convert_to_utc(form.expiry_time.data)
+
+        except ValueError as error:
+            flash(str(error), "danger")
+            return render_template("edit_listing.html", form=form)
+
+        if start < now:
+            flash("Collection start must be in the future.", "danger")
+
+        elif end <= start:
+            flash("Collection end must be after the start time.", "danger")
+
+        elif expiry < end:
+            flash("Food must not expire before collection ends.", "danger")
+
+        else:
+
+            try:
+                updated = FoodListing.query.filter(
+                    FoodListing.id == listing_id,
+                    FoodListing.business_id == current_user.id,
+                    FoodListing.status == "available",
+                    FoodListing.expiry_time > now,
+                    FoodListing.collection_end > now
+                ).update({
+                    "food_name": form.food_name.data.strip(),
+                    "description": form.description.data.strip(),
+                    "quantity": form.quantity.data,
+                    "allergens": form.allergens.data.strip(),
+                    "collection_location": form.collection_location.data.strip(),
+                    "collection_start": start,
+                    "collection_end": end,
+                    "expiry_time": expiry
+                })
+
+                if updated != 1:
+                    db.session.rollback()
+                    abort(403)
+
+                db.session.commit()
+
+                flash("Food listing updated successfully.", "success")
+
+                return redirect(url_for("main.my_listings"))
+
+            except SQLAlchemyError:
+                db.session.rollback()
+                flash("Unable to update the food listing.", "danger")
+
+    elif not form.is_submitted():
+
+        london = ZoneInfo("Europe/London")
+
+        for field in ["collection_start", "collection_end", "expiry_time"]:
+            value = getattr(listing, field)
+            getattr(form, field).data = value.replace(
+                tzinfo=timezone.utc
+            ).astimezone(london).replace(tzinfo=None)
+
+    return render_template("edit_listing.html", form=form)
+    # Remove business food listing
+@main.route("/business/listings/<int:listing_id>/remove",
+            methods=["POST"])
+@login_required
+@role_required("business")
+def remove_listing(listing_id):
+
+    from flask import abort
+    from flask_wtf import FlaskForm
+
+    if not FlaskForm().validate_on_submit():
+        abort(400)
+
+    listing = FoodListing.query.filter_by(
+        id=listing_id,
+        business_id=current_user.id
+    ).first_or_404()
+
+    try:
+        updated = FoodListing.query.filter_by(
+            id=listing.id,
+            business_id=current_user.id,
+            status="available"
+        ).update({"status": "removed"})
+
+        if updated != 1:
+            db.session.rollback()
+            flash("This listing cannot be removed.", "danger")
+        else:
+            db.session.commit()
+            flash("Food listing removed successfully.", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Unable to remove food listing.", "danger")
+
+    return redirect(url_for("main.my_listings"))
