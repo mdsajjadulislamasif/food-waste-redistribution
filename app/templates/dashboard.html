@@ -1,72 +1,105 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - FoodShare</title>
-</head>
-<body>
+{% block title %}Dashboard - FoodShare{% endblock %}
 
-    <h1>FoodShare Dashboard</h1>
+{% block content %}
 
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
+<div class="dashboard-container">
 
-    <h2>Welcome, {{ user.name }}</h2>
-
-    <p>Email: {{ user.email }}</p>
-    <p>Account type: {{ user.role | title }}</p>
+    <div class="dashboard-header">
+        <h1>Welcome, {{ user.name }}</h1>
+        <p>Manage your FoodShare account.</p>
+        <p>Email: {{ user.email }}</p>
+        <p>Account type: {{ user.role | title }}</p>
+    </div>
 
     {% if user.role == "business" %}
 
-    <h3>Business Dashboard</h3>
+        <h2>Business Dashboard</h2>
 
-    <p>Manage your food donations and listings.</p>
+        <div class="dashboard-grid">
 
-    <p>
-        <a href="{{ url_for('main.create_listing') }}">
-            Create Food Listing
-        </a>
-    </p>
+            <div class="dashboard-card">
+                <h3>Create Food Listing</h3>
+                <p>Donate surplus food to your community.</p>
+                <a class="dashboard-button"
+                   href="{{ url_for('main.create_listing') }}">
+                    Create Listing
+                </a>
+            </div>
 
-    <p>
-        <a href="{{ url_for('main.my_listings') }}">
-            View My Food Listings
-        </a>
-    </p>
+            <div class="dashboard-card">
+                <h3>My Food Listings</h3>
+                <p>View and manage your food donations.</p>
+                <a class="dashboard-button"
+                   href="{{ url_for('main.my_listings') }}">
+                    View Listings
+                </a>
+            </div>
+
+        </div>
 
     {% elif user.role == "collector" %}
 
-    <h3>Collector Dashboard</h3>
+        <h2>Collector Dashboard</h2>
 
-    <p>Find and reserve available food donations.</p>
+        <div class="dashboard-grid">
 
-    <p>
-        <a href="{{ url_for('main.browse_listings') }}">
-            Browse Available Food
-        </a>
-    </p>
+            <div class="dashboard-card">
+                <h3>Available Food</h3>
+                <p>Find and reserve available food donations.</p>
+                <a class="dashboard-button"
+                   href="{{ url_for('main.browse_listings') }}">
+                    Browse Food
+                </a>
+            </div>
 
-    <p>
-        <a href="{{ url_for('main.my_reservations') }}">
-            My Reservations
-        </a>
-    </p>
+            <div class="dashboard-card">
+                <h3>My Reservations</h3>
+                <p>View and manage your reservations.</p>
+                <a class="dashboard-button"
+                   href="{{ url_for('main.my_reservations') }}">
+                    View Reservations
+                </a>
+            </div>
+
+        </div>
 
     {% elif user.role == "admin" %}
-        <h3>Administration Dashboard</h3>
-        <p>Manage FoodShare users and listings.</p>
+
+    <h2>Administration Dashboard</h2>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+
+            <h3>Platform Administration</h3>
+
+            <p>Monitor registered users, food listings and reservations.</p>
+
+            <a class="dashboard-button"
+               href="{{ url_for('main.admin_dashboard') }}">
+                Open Admin Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
     {% endif %}
 
-    <form method="POST" action="{{ url_for('main.logout') }}">
+    <form method="POST"
+          action="{{ url_for('main.logout') }}">
 
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
 
-        <button type="submit">Logout</button>
+        <button type="submit" class="logout-button">
+            Logout
+        </button>
 
     </form>
 
-</body>
-</html>
+</div>
+
+{% endblock %}

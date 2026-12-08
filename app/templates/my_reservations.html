@@ -1,84 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>My Reservations - FoodShare</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}My Reservations - FoodShare{% endblock %}
 
-    <h1>FoodShare</h1>
-    <h2>My Reservations</h2>
+{% block content %}
 
-    {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
-    {% endfor %}
+<h1>My Reservations</h1>
+<p>View and manage your food reservations.</p>
 
-    {% if reservations %}
+<a class="btn" href="{{ url_for('main.browse_listings') }}">
+    Browse Food
+</a>
 
-    <table border="1" cellpadding="10">
+{% if reservations %}
 
-        <tr>
-            <th>ID</th>
-            <th>Food Name</th>
-            <th>Quantity</th>
-            <th>Location</th>
-            <th>Collection Start (UTC)</th>
-            <th>Collection End (UTC)</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
+<div class="card table-wrapper">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Food Name</th>
+                <th>Quantity</th>
+                <th>Location</th>
+                <th>Collection Start (UTC)</th>
+                <th>Collection End (UTC)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
 
         {% for reservation in reservations %}
 
-        <tr>
-            <td>{{ reservation.id }}</td>
-            <td>{{ reservation.listing.food_name }}</td>
-            <td>{{ reservation.listing.quantity }}</td>
-            <td>{{ reservation.listing.collection_location }}</td>
-            <td>{{ reservation.listing.collection_start }}</td>
-            <td>{{ reservation.listing.collection_end }}</td>
-            <td>{{ reservation.status }}</td>
+            <tr>
+                <td>{{ reservation.id }}</td>
+                <td>{{ reservation.listing.food_name }}</td>
+                <td>{{ reservation.listing.quantity }}</td>
+                <td>{{ reservation.listing.collection_location }}</td>
+                <td>{{ reservation.listing.collection_start }}</td>
+                <td>{{ reservation.listing.collection_end }}</td>
 
-            <td>
-                {% if reservation.status == "active" %}
+                <td>
+                    <span class="status status-{{ reservation.status }}">
+                        {{ reservation.status | title }}
+                    </span>
+                </td>
 
-                <form method="POST"
-                      action="{{ url_for('main.cancel_reservation', reservation_id=reservation.id) }}">
+                <td>
 
-                    <input type="hidden" name="csrf_token"
-                           value="{{ csrf_token() }}">
+                    {% if reservation.status == "active" %}
 
-                    <button type="submit">Cancel Reservation</button>
+                        <form method="POST"
+                              action="{{ url_for('main.cancel_reservation', reservation_id=reservation.id) }}"
+                              onsubmit="return confirm('Cancel this reservation?');">
 
-                </form>
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
 
-                {% else %}
-                    No action
-                {% endif %}
-            </td>
-        </tr>
+                            <button class="btn-danger" type="submit">
+                                Cancel Reservation
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        No action
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
 
         {% endfor %}
 
+        </tbody>
     </table>
 
-    {% else %}
+</div>
 
-        <p>You have no reservations yet.</p>
+{% else %}
 
-    {% endif %}
+<div class="card">
+    <p>You have no reservations yet.</p>
+</div>
 
-    <br>
+{% endif %}
 
-    <a href="{{ url_for('main.browse_listings') }}">
-        Browse Food
-    </a>
+<a href="{{ url_for('main.dashboard') }}">
+    Back to Dashboard
+</a>
 
-    <br><br>
-
-    <a href="{{ url_for('main.dashboard') }}">
-        Back to Dashboard
-    </a>
-
-</body>
-</html>
+{% endblock %}

@@ -1,39 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create Food Listing - FoodShare{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Food Listing | FoodShare</title>
-</head>
-<body>
+{% block content %}
 
-    <h1>FoodShare</h1>
-    <h2>Create Food Listing</h2>
+<div class="listing-form card">
 
+    <h1>Create Food Listing</h1>
     <p>Share your surplus food with the community.</p>
-
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-        <p>{{ message }}</p>
-    {% endfor %}
 
     <form method="POST">
         {{ form.hidden_tag() }}
 
         {% for field in form %}
-            {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
-                <p>
-                    {{ field.label }}<br>
+            {% if field.type not in ['CSRFTokenField', 'HiddenField', 'SubmitField'] %}
+
+                <div class="form-group">
+                    {{ field.label }}
                     {{ field() }}
 
                     {% for error in field.errors %}
-                        <br><span style="color: red;">{{ error }}</span>
+                        <p class="field-error">{{ error }}</p>
                     {% endfor %}
-                </p>
+                </div>
+
             {% endif %}
         {% endfor %}
 
-        {{ form.submit() }}
+        {{ form.submit(class_="btn") }}
 
     </form>
 
@@ -43,5 +36,6 @@
         </a>
     </p>
 
-</body>
-</html>
+</div>
+
+{% endblock %}
