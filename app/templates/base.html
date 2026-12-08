@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}FoodShare{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a class="logo" href="{{ url_for('main.home') }}">
+                FoodShare
+            </a>
+
+            <div>
+                {% if current_user.is_authenticated %}
+
+                    <a href="{{ url_for('main.dashboard') }}">
+                        Dashboard
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('main.login') }}">
+                        Login
+                    </a>
+
+                    &nbsp;&nbsp;
+
+                    <a href="{{ url_for('main.register') }}">
+                        Register
+                    </a>
+
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+
+            <div class="alert alert-{{ category }}" role="status">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        <p>FoodShare | Reduce Waste. Share Food. Help Communities.</p>
+    </footer>
+
+</body>
+</html>

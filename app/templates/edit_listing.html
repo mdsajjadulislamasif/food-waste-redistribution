@@ -1,39 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Food Listing - FoodShare</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}Edit Food Listing - FoodShare{% endblock %}
 
-    <h1>FoodShare</h1>
-    <h2>Edit Food Listing</h2>
+{% block content %}
 
+<div class="listing-form card">
+
+    <h1>Edit Food Listing</h1>
     <p>Update your food donation details.</p>
-
-    {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
-    {% endfor %}
 
     <form method="POST">
         {{ form.hidden_tag() }}
 
         {% for field in form %}
-            {% if field.type not in ["CSRFTokenField", "SubmitField"] %}
-                <p>
-                    {{ field.label }}<br>
+            {% if field.type not in ['CSRFTokenField', 'HiddenField', 'SubmitField'] %}
+
+                <div class="form-group">
+                    {{ field.label }}
                     {{ field() }}
 
                     {% for error in field.errors %}
-                        <span style="color: red;">
-                            {{ error }}
-                        </span>
+                        <p class="field-error">{{ error }}</p>
                     {% endfor %}
-                </p>
+                </div>
+
             {% endif %}
         {% endfor %}
 
         <button type="submit">Update Food Listing</button>
+
     </form>
 
     <p>
@@ -42,5 +36,6 @@
         </a>
     </p>
 
-</body>
-</html>
+</div>
+
+{% endblock %}

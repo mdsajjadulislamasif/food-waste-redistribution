@@ -145,10 +145,37 @@ def collector_dashboard():
 
 
 # Admin access
+# PB18 - Administration dashboard
 @main.route("/admin/dashboard")
+@login_required
 @role_required("admin")
 def admin_dashboard():
-    return "Admin Dashboard - Access Granted"
+
+    from app.models import User, FoodListing, Reservation
+
+    stats = {
+        "users": User.query.count(),
+        "businesses": User.query.filter_by(role="business").count(),
+        "collectors": User.query.filter_by(role="collector").count(),
+        "listings": FoodListing.query.count(),
+        "available": FoodListing.query.filter_by(status="available").count(),
+        "reserved": FoodListing.query.filter_by(status="reserved").count(),
+        "collected": FoodListing.query.filter_by(status="collected").count(),
+        "reservations": Reservation.query.count()
+    }
+
+    users = User.query.order_by(User.created_at.desc()).all()
+
+    listings = FoodListing.query.order_by(
+        FoodListing.created_at.desc()
+    ).all()
+
+    return render_template(
+        "admin_dashboard.html",
+        stats=stats,
+        users=users,
+        listings=listings
+    )
 
 # Convert UK local time to UTC
 def convert_to_utc(value):
