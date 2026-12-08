@@ -1,4 +1,5 @@
 
+from app.services import expire_food_listings
 from app.models import Reservation
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -563,3 +564,6 @@ def confirm_collection(listing_id):
         flash("Unable to confirm collection.", "danger")
 
     return redirect(url_for("main.my_listings"))
+@main.before_request
+def check_food_expiry():
+    expire_food_listings()
