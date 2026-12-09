@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Create Food Listing - FoodShare{% endblock %}
+
+{% block content %}
+
+<div class="listing-form card">
+
+    <h1>Create Food Listing</h1>
+    <p>Share your surplus food with the community.</p>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        {% for field in form %}
+            {% if field.type not in ['CSRFTokenField', 'HiddenField', 'SubmitField'] %}
+
+                <div class="form-group">
+                    {{ field.label }}
+                    {{ field() }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+        {% endfor %}
+
+        {{ form.submit(class_="btn") }}
+
+    </form>
+
+    <p>
+        <a href="{{ url_for('main.dashboard') }}">
+            Back to Dashboard
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Administration Dashboard - FoodShare{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h1>Administration Dashboard</h1>
+    <p>Monitor FoodShare users, food listings and reservations.</p>
+</div>
+
+<h2>Platform Overview</h2>
+
+<div class="admin-stats">
+
+    {% for label, value in stats.items() %}
+
+        <div class="card stat-card">
+            <h3>{{ label | title }}</h3>
+            <p class="stat-number">{{ value }}</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<h2>Registered Users</h2>
+
+<div class="card table-wrapper">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Account Status</th>
+                <th>Registered (UTC)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for user in users %}
+
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role | title }}</td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span class="status status-available">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="status status-removed">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user.created_at }}</td>
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="6">No registered users.</td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+</div>
+
+<h2>Food Listings Overview</h2>
+
+<div class="card table-wrapper">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Food Name</th>
+                <th>Business</th>
+                <th>Quantity</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Expiry (UTC)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for food in listings %}
+
+                <tr>
+                    <td>{{ food.id }}</td>
+                    <td>{{ food.food_name }}</td>
+                    <td>{{ food.business.name }}</td>
+                    <td>{{ food.quantity }}</td>
+                    <td>{{ food.collection_location }}</td>
+
+                    <td>
+                        <span class="status status-{{ food.status }}">
+                            {{ food.status | title }}
+                        </span>
+                    </td>
+
+                    <td>{{ food.expiry_time }}</td>
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="7">No food listings found.</td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<p>
+    <a class="btn" href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+</p>
+
+{% endblock %}

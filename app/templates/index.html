@@ -1,38 +1,50 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FoodShare</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Welcome to FoodShare</h1>
+{% block title %}Home - FoodShare{% endblock %}
 
-    <h2>Food Waste Redistribution System</h2>
+{% block content %}
 
-    <p>Reducing food waste and supporting our community.</p>
+<section class="hero">
+    <h1>Good Food. Zero Waste. Stronger Communities.</h1>
 
-    <p>Share Food. Reduce Waste. Help People.</p>
-
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
+    <p>
+        Connecting businesses with local collectors
+        to redistribute surplus food and reduce food waste.
+    </p>
 
     {% if current_user.is_authenticated %}
-
-        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-
+        <a class="btn" href="{{ url_for('main.dashboard') }}">
+            Go to Dashboard
+        </a>
     {% else %}
+        <a class="btn" href="{{ url_for('main.register') }}">
+            Get Started
+        </a>
 
-        <a href="{{ url_for('main.register') }}">Register</a>
-
-        |
-
-        <a href="{{ url_for('main.login') }}">Login</a>
-
+        <a class="btn btn-outline" href="{{ url_for('main.login') }}">
+            Login
+        </a>
     {% endif %}
+</section>
 
-</body>
-</html>
+<section class="feature-grid">
+
+    <article class="card">
+        <h2>For Businesses</h2>
+        <p>Donate surplus food and reduce unnecessary waste.</p>
+    </article>
+
+    <article class="card">
+        <h2>For Collectors</h2>
+        <p>Discover and reserve available food donations.</p>
+    </article>
+
+    <article class="card">
+        <h2>For Our Community</h2>
+        <p>Support sustainability and make food more accessible.</p>
+    </article>
+
+</section>
+
+{% endblock %}

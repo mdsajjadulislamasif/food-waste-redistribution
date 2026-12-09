@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}My Reservations - FoodShare{% endblock %}
+
+{% block content %}
+
+<h1>My Reservations</h1>
+<p>View and manage your food reservations.</p>
+
+<a class="btn" href="{{ url_for('main.browse_listings') }}">
+    Browse Food
+</a>
+
+{% if reservations %}
+
+<div class="card table-wrapper">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Food Name</th>
+                <th>Quantity</th>
+                <th>Location</th>
+                <th>Collection Start (UTC)</th>
+                <th>Collection End (UTC)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for reservation in reservations %}
+
+            <tr>
+                <td>{{ reservation.id }}</td>
+                <td>{{ reservation.listing.food_name }}</td>
+                <td>{{ reservation.listing.quantity }}</td>
+                <td>{{ reservation.listing.collection_location }}</td>
+                <td>{{ reservation.listing.collection_start }}</td>
+                <td>{{ reservation.listing.collection_end }}</td>
+
+                <td>
+                    <span class="status status-{{ reservation.status }}">
+                        {{ reservation.status | title }}
+                    </span>
+                </td>
+
+                <td>
+
+                    {% if reservation.status == "active" %}
+
+                        <form method="POST"
+                              action="{{ url_for('main.cancel_reservation', reservation_id=reservation.id) }}"
+                              onsubmit="return confirm('Cancel this reservation?');">
+
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button class="btn-danger" type="submit">
+                                Cancel Reservation
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        No action
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="card">
+    <p>You have no reservations yet.</p>
+</div>
+
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}

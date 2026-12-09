@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Browse Food - FoodShare{% endblock %}
+
+{% block content %}
+
+<h1>Available Food</h1>
+<p>Discover and reserve surplus food in your community.</p>
+
+<a class="btn" href="{{ url_for('main.my_reservations') }}">
+    My Reservations
+</a>
+
+<div class="card search-panel">
+
+    <div>
+        <label for="foodSearch">Search Food</label>
+        <input type="search" id="foodSearch"
+               placeholder="Search food name or description">
+    </div>
+
+    <div>
+        <label for="locationSearch">Filter by Location</label>
+        <input type="search" id="locationSearch"
+               placeholder="Enter collection location">
+    </div>
+
+    <button type="button" id="clearFilters">
+        Clear Filters
+    </button>
+
+</div>
+
+<p id="resultCount" role="status"></p>
+
+<div class="food-grid">
+
+    {% for food in listings %}
+
+    <article class="card food-card"
+             data-name="{{ food.food_name }}"
+             data-description="{{ food.description }}"
+             data-location="{{ food.collection_location }}">
+
+        <span class="status status-available">
+            Available
+        </span>
+
+        <h2>{{ food.food_name }}</h2>
+
+        <p>{{ food.description }}</p>
+
+        <p><strong>Quantity:</strong> {{ food.quantity }}</p>
+
+        <p><strong>Allergens:</strong> {{ food.allergens }}</p>
+
+        <p><strong>Location:</strong> {{ food.collection_location }}</p>
+
+        <p><strong>Collection Start (UTC):</strong>
+            {{ food.collection_start }}
+        </p>
+
+        <p><strong>Collection End (UTC):</strong>
+            {{ food.collection_end }}
+        </p>
+
+        <p><strong>Expiry Time (UTC):</strong>
+            {{ food.expiry_time }}
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('main.reserve_listing', listing_id=food.id) }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                Reserve Food
+            </button>
+
+        </form>
+
+    </article>
+
+    {% else %}
+
+        <p>No food is currently available.</p>
+
+    {% endfor %}
+
+</div>
+
+<p id="noResults" hidden>
+    No food matches your search.
+</p>
+
+<p>
+    <a href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+</p>
+
+<script>
+    const foodSearch = document.getElementById("foodSearch");
+    const locationSearch = document.getElementById("locationSearch");
+    const foodCards = document.querySelectorAll(".food-card");
+    const noResults = document.getElementById("noResults");
+    const resultCount = document.getElementById("resultCount");
+
+    function filterFood() {
+        const search = foodSearch.value.trim().toLowerCase();
+        const location = locationSearch.value.trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        foodCards.forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            const description = card.dataset.description.toLowerCase();
+            const foodLocation = card.dataset.location.toLowerCase();
+
+            const matchesFood =
+                name.includes(search) ||
+                description.includes(search);
+
+            const matchesLocation =
+                foodLocation.includes(location);
+
+            const matches = matchesFood && matchesLocation;
+
+            card.hidden = !matches;
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        resultCount.textContent =
+            visibleCount + " food listing(s) found";
+
+        noResults.hidden =
+            visibleCount !== 0 || foodCards.length === 0;
+    }
+
+    foodSearch.addEventListener("input", filterFood);
+    locationSearch.addEventListener("input", filterFood);
+
+    document.getElementById("clearFilters")
+        .addEventListener("click", function () {
+            foodSearch.value = "";
+            locationSearch.value = "";
+            filterFood();
+        });
+
+    filterFood();
+</script>
+
+{% endblock %}

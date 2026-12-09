@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}My Food Listings - FoodShare{% endblock %}
+
+{% block content %}
+
+<h1>My Food Listings</h1>
+<p>Manage your food donations.</p>
+
+<a class="btn" href="{{ url_for('main.create_listing') }}">
+    Create New Listing
+</a>
+
+{% if listings %}
+
+<div class="card table-wrapper">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Food Name</th>
+                <th>Quantity</th>
+                <th>Allergens</th>
+                <th>Location</th>
+                <th>Collection Start (UTC)</th>
+                <th>Collection End (UTC)</th>
+                <th>Expiry Time (UTC)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for food in listings %}
+
+            <tr>
+                <td>{{ food.id }}</td>
+                <td>{{ food.food_name }}</td>
+                <td>{{ food.quantity }}</td>
+                <td>{{ food.allergens }}</td>
+                <td>{{ food.collection_location }}</td>
+                <td>{{ food.collection_start }}</td>
+                <td>{{ food.collection_end }}</td>
+                <td>{{ food.expiry_time }}</td>
+
+                <td>
+                    <span class="status status-{{ food.status }}">
+                        {{ food.status | title }}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="action-buttons">
+
+                    {% if food.status == "available" %}
+
+                        <a class="btn"
+                           href="{{ url_for('main.edit_listing', listing_id=food.id) }}">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('main.remove_listing', listing_id=food.id) }}"
+                              onsubmit="return confirm('Remove this food listing?');">
+
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button class="btn-danger" type="submit">
+                                Remove
+                            </button>
+
+                        </form>
+
+                    {% elif food.status == "reserved" %}
+
+                        <form method="POST"
+                              action="{{ url_for('main.confirm_collection', listing_id=food.id) }}">
+
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit">
+                                Confirm Collection
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        No action available
+
+                    {% endif %}
+
+                    </div>
+                </td>
+
+            </tr>
+
+        {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="card">
+    <p>You have not created any food listings yet.</p>
+</div>
+
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}
