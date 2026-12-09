@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | FoodShare{% endblock %}
+
+{% block content %}
+
+<h1>Notifications</h1>
+
+<p>Stay updated with your food reservations and collections.</p>
+
+{% if notifications %}
+
+    {% for notification in notifications %}
+
+        <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+            <p>{{ notification.message }}</p>
+
+            <small>
+                {{ notification.created_at.strftime('%d %b %Y, %H:%M') }} UTC
+            </small>
+
+            {% if not notification.is_read %}
+
+                <form method="POST"
+                      action="{{ url_for('main.mark_notification_read', notification_id=notification.id) }}">
+
+                    {{ form.hidden_tag() }}
+
+                    <button type="submit">
+                        Mark as read
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p><small>Read</small></p>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>You have no notifications yet.</p>
+
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}
