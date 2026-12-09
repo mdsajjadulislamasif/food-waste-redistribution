@@ -25,6 +25,9 @@
                     <a href="{{ url_for('main.dashboard') }}">
                         Dashboard
                     </a>
+                    <a href="{{ url_for('main.notifications') }}">
+    Notifications ({{ unread_notification_count }})
+</a>
 
                 {% else %}
 

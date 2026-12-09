@@ -560,3 +560,40 @@ tbody tr:hover {
         font-size: 28px;
     }
 }
+
+
+
+
+/* PB19 - Notification styling */
+
+.notification-card {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 15px;
+}
+
+.notification-card.unread {
+    border-left: 5px solid #15803d;
+}
+
+.notification-card small {
+    color: #6b7280;
+}
+
+.notification-card form {
+    margin-top: 12px;
+}
+
+.notification-card button {
+    background-color: #15803d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 15px;
+    cursor: pointer;
+}
+
+.notification-card button:hover {
+    background-color: #166534;
+}
