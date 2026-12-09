@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# FoodShare private files
+.env
+.venv/
+instance/
+*.db
+__pycache__/
+.pytest_cache/

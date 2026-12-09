@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - FoodShare</title>
+</head>
+<body>
+
+    <h1>FoodShare Dashboard</h1>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Welcome, {{ user.name }}</h2>
+
+    <p>Email: {{ user.email }}</p>
+    <p>Account type: {{ user.role | title }}</p>
+
+    {% if user.role == "business" %}
+        <h3>Business Dashboard</h3>
+        <p>Manage your food donations and listings.</p>
+
+    {% elif user.role == "collector" %}
+        <h3>Collector Dashboard</h3>
+        <p>Find and reserve available food.</p>
+
+    {% elif user.role == "admin" %}
+        <h3>Administration Dashboard</h3>
+        <p>Manage FoodShare users and listings.</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('main.logout') }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit">Logout</button>
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="FoodShare Architecture" id="0">
+    <mxGraphModel dx="2135" dy="1002" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=24;fontStyle=1;align=center;" value="FoodShare — Three-Tier System Architecture" vertex="1">
+          <mxGeometry height="45" width="760" x="70" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="Business users  |  Collectors  |  Administrators" vertex="1">
+          <mxGeometry height="65" width="560" x="170" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p" parent="1" style="rounded=1;html=1;verticalAlign=top;spacingTop=12;fontSize=18;fontStyle=1;fillColor=#e0f2fe;strokeColor=#64748b;" value="1. Presentation layer" vertex="1">
+          <mxGeometry height="145" width="760" x="70" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="a" parent="1" style="rounded=1;html=1;verticalAlign=top;spacingTop=12;fontSize=18;fontStyle=1;fillColor=#dcfce7;strokeColor=#64748b;" value="2. Application layer" vertex="1">
+          <mxGeometry height="220" width="760" x="70" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="d" parent="1" style="rounded=1;html=1;verticalAlign=top;spacingTop=12;fontSize=18;fontStyle=1;fillColor=#fef3c7;strokeColor=#64748b;" value="3. Data layer" vertex="1">
+          <mxGeometry height="200" width="760" x="70" y="705" as="geometry" />
+        </mxCell>
+        <mxCell id="web" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="Browser interface: HTML / CSS / Bootstrap / JavaScript&lt;br&gt;Jinja2-rendered pages and forms" vertex="1">
+          <mxGeometry height="65" width="600" x="150" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="flask" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="Python / Flask&lt;br&gt;Routes, sessions, validation, role and ownership checks" vertex="1">
+          <mxGeometry height="65" width="600" x="150" y="475" as="geometry" />
+        </mxCell>
+        <mxCell id="logic" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="Authentication | Listings | Reservations | Collection&lt;br&gt;Administration | Notifications and impact statistics (optional)" vertex="1">
+          <mxGeometry height="65" width="600" x="150" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="orm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="SQLAlchemy — queries and transactions" vertex="1">
+          <mxGeometry height="45" width="600" x="150" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;strokeColor=#64748b;fillColor=#ffffff;" value="SQLite database&lt;br&gt;users · food_listings · reservations · notifications" vertex="1">
+          <mxGeometry height="65" width="600" x="150" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeColor=#475569;fontSize=12;labelBackgroundColor=#ffffff;" target="p" value="Browser interaction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="p" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeColor=#475569;fontSize=12;labelBackgroundColor=#ffffff;" target="a" value="HTTP requests / HTML responses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeColor=#475569;fontSize=12;labelBackgroundColor=#ffffff;" target="d" value="Database operations / results">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="orm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeColor=#475569;fontSize=12;labelBackgroundColor=#ffffff;" target="db" value="SQL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=14;align=center;" value="Proposed local deployment. Password hashing, CSRF protection, access control and atomic reservation transactions." vertex="1">
+          <mxGeometry height="65" width="760" x="70" y="935" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
